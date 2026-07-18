@@ -1,0 +1,6 @@
+{
+  "name": "Fontanería JOSEPE",
+  "description": "Página web profesional, moderna y elegante para Fontanería JOSEPE en Madrid Centro. Especialistas en reparaciones, instalaciones y mantenimiento de fontanería con la confianza de toda una vida.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
