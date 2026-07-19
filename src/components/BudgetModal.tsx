@@ -3,9 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X, Calendar, ArrowRight, ArrowLeft, ShieldCheck, CheckCircle2, PhoneCall, HelpCircle } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { BUSINESS, buildWhatsAppUrl } from "../data/business";
+import { MADRID_BARRIOS } from "../data/locations";
+import { sendLeadEmail } from "../lib/emailjs";
 
 interface BudgetModalProps {
   isOpen: boolean;
@@ -13,19 +16,7 @@ interface BudgetModalProps {
   preselectedService?: string;
 }
 
-const MADRID_ZONAS = [
-  "Lavapiés",
-  "La Latina",
-  "Embajadores",
-  "Malasaña",
-  "Chueca",
-  "Barrio de las Letras",
-  "Sol / Gran Vía",
-  "Atocha",
-  "Arganzuela / Delicias",
-  "Retiro / Salamanca",
-  "Otras zonas de Madrid"
-];
+const MADRID_ZONAS = MADRID_BARRIOS;
 
 const SERVICES_CONFIG = [
   {
@@ -74,6 +65,28 @@ export default function BudgetModal({ isOpen, onClose, preselectedService }: Bud
   const [zona, setZona] = useState(MADRID_ZONAS[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previouslyFocusedRef.current = document.activeElement as HTMLElement;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocusedRef.current?.focus();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -88,7 +101,6 @@ export default function BudgetModal({ isOpen, onClose, preselectedService }: Bud
   };
 
   const buildWhatsappUrl = () => {
-    const phoneNo = "34607696133";
     const urgencyLabel = urgency === "urgente" ? "🚨 URGENTE (24 Horas)" : "📅 Servicio de cita previa";
     const message = `¡Hola! Me gustaría solicitar un presupuesto de Fontanería.
 
@@ -104,24 +116,39 @@ export default function BudgetModal({ isOpen, onClose, preselectedService }: Bud
 📝 *Detalles de la avería/instalación:*
 "${description || "Sin descripción adicional"}"
 
-_Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
+_Solicitado desde la página web de ${BUSINESS.name}_`;
 
-    return `https://api.whatsapp.com/send?phone=${phoneNo}&text=${encodeURIComponent(message)}`;
+    return buildWhatsAppUrl(message);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (!name || !phone) {
       alert("Por favor, introduce tu nombre y teléfono de contacto.");
       return;
     }
-    
+
+    setSubmitError("");
     setIsSubmitting(true);
-    // Simulate real database submission or triggering API
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await sendLeadEmail({
+        from_name: name,
+        from_phone: phone,
+        service: currentServiceObj.name,
+        urgency: urgency === "urgente" ? "Urgente (24h)" : "Cita previa",
+        zone: zona,
+        message: description || "Sin descripción adicional",
+        source: "Modal de presupuesto",
+      });
       setSubmitted(true);
-    }, 1200);
+    } catch (err) {
+      console.error("No se pudo enviar el email de presupuesto", err);
+      setSubmitError(
+        "No hemos podido enviar tu solicitud por la web. Usa el botón de WhatsApp para no perder tu turno."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -133,12 +160,18 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
     setPhone("");
     setZona(MADRID_ZONAS[0]);
     setSubmitted(false);
+    setSubmitError("");
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="budget-modal-title"
+    >
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}
         id="modal-backdrop"
@@ -146,21 +179,22 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
 
       {/* Modal Container */}
       <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#c8b36a]/20 z-10">
-        
+
         {/* Navy Header with Gold details */}
         <div className="bg-[#14345a] text-white p-5 flex justify-between items-center border-b-[3px] border-[#c8b36a]">
           <div className="flex items-center gap-3">
             <span className="text-2xl">🔧</span>
             <div>
-              <h3 className="font-sans font-bold text-lg md:text-xl text-white tracking-wide">
+              <h3 id="budget-modal-title" className="font-sans font-bold text-lg md:text-xl text-white tracking-wide">
                 Presupuesto Transparente
               </h3>
               <p className="text-xs text-amber-300">
-                Respuesta rápida • Fontanería JOSEPE Madrid
+                Respuesta rápida • {BUSINESS.name} Madrid
               </p>
             </div>
           </div>
-          <button 
+          <button
+            ref={closeButtonRef}
             type="button"
             className="p-1 px-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded transition-all cursor-pointer"
             onClick={onClose}
@@ -305,16 +339,17 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
                       <span className="text-[#c8b36a] font-extrabold text-xl">3.</span> ¿Dónde debemos acudir?
                     </h4>
                     <p className="text-gray-600 text-sm mb-5">
-                      Fontanería JOSEPE atiende prioritariamente en Madrid Centro para asegurar la máxima rapidez. Elige tu zona.
+                      {BUSINESS.name} atiende prioritariamente en Madrid Centro para asegurar la máxima rapidez. Elige tu zona.
                     </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Name fields */}
                       <div className="md:col-span-2">
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label htmlFor="budget-name" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Tu nombre completo *
                         </label>
                         <input
+                          id="budget-name"
                           type="text"
                           required
                           className="w-full p-3 border border-gray-300 rounded-xl bg-white text-sm focus:ring-2 focus:ring-[#c8b36a] focus:outline-none"
@@ -326,10 +361,11 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
 
                       {/* Phone field */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label htmlFor="budget-phone" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Teléfono de contacto *
                         </label>
                         <input
+                          id="budget-phone"
                           type="tel"
                           required
                           className="w-full p-3 border border-gray-300 rounded-xl bg-white text-sm focus:ring-2 focus:ring-[#c8b36a] focus:outline-none font-mono"
@@ -341,10 +377,11 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
 
                       {/* Neighborhood field */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label htmlFor="budget-zona" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Barrio / Zona de Madrid
                         </label>
                         <select
+                          id="budget-zona"
                           className="w-full p-3 border border-gray-300 bg-white rounded-xl text-sm focus:ring-2 focus:ring-[#c8b36a] focus:outline-none"
                           value={zona}
                           onChange={(e) => setZona(e.target.value)}
@@ -417,7 +454,7 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="flex-1 flex items-center justify-center gap-2 bg-[#14345a] hover:bg-[#1f4a7c] text-white font-bold p-3 py-3.5 rounded-xl transition-all text-sm border-2 border-[#14345a] cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-2 bg-[#14345a] hover:bg-[#1f4a7c] text-white font-bold p-3 py-3.5 rounded-xl transition-all text-sm border-2 border-[#14345a] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {isSubmitting ? (
                           <span>Enviando...</span>
@@ -429,6 +466,12 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
                         )}
                       </button>
                     </div>
+
+                    {submitError && (
+                      <p role="alert" className="mt-4 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5 max-w-md mx-auto">
+                        {submitError}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -488,7 +531,7 @@ _Solicitado desde la página web de Fontanería JOSEPE (2026)_`;
 
                 <div className="flex flex-col sm:flex-row justify-center gap-3 max-w-sm mx-auto">
                   <a
-                    href="tel:607696133"
+                    href={`tel:${BUSINESS.phoneMobile}`}
                     className="flex-1 flex items-center justify-center gap-2 bg-[#14345a] hover:bg-[#1f4a7c] text-white font-bold p-3 rounded-lg transition-all text-xs uppercase"
                   >
                     <PhoneCall className="w-4 h-4 text-[#c8b36a]" />

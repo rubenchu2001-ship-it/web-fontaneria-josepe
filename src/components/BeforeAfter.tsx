@@ -7,8 +7,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { ArrowLeftRight } from "lucide-react";
 
 // Importing the generated images for our comparison
-import beforeImg from "../assets/images/calcified_old_tap_1780763531226.png";
-import afterImg from "../assets/images/premium_gold_faucet_1780763387611.png";
+import beforeImg from "../assets/images/calcified_old_tap_1780763531226.webp";
+import afterImg from "../assets/images/premium_gold_faucet_1780763387611.webp";
 
 export default function BeforeAfter() {
   const [sliderPosition, setSliderPosition] = useState(50); // percentage (0 to 100)
@@ -87,6 +87,7 @@ export default function BeforeAfter() {
             <img
               src={afterImg}
               alt="Instalación de Grifo Gold después de la sustitución"
+              loading="lazy"
               className="absolute inset-0 w-full h-full object-cover pointer-events-none"
               referrerPolicy="no-referrer"
             />
@@ -103,6 +104,7 @@ export default function BeforeAfter() {
               <img
                 src={beforeImg}
                 alt="Instalación calcificada deteriorada antes de reparación"
+                loading="lazy"
                 className="absolute inset-0 h-full object-cover pointer-events-none"
                 style={{ width: containerRef.current?.offsetWidth || "100%", maxWidth: "none" }}
                 referrerPolicy="no-referrer"

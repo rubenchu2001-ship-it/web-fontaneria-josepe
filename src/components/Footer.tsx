@@ -4,7 +4,10 @@
  */
 
 import React, { useState } from "react";
-import { Phone, MapPin, Clock, ShieldAlert, ArrowUpCircle, Heart } from "lucide-react";
+import { Phone, MapPin, Clock, ShieldAlert, ArrowUpCircle, Heart, Facebook, Instagram, Linkedin } from "lucide-react";
+import { BUSINESS } from "../data/business";
+import logoImg from "../assets/images/logo-mark.png";
+import heritageBgImg from "../assets/images/madrid_heritage_footer_background_1780768553085.webp";
 
 interface FooterProps {
   onOpenPolicy: (policy: "cookies" | "privacidad" | "aviso") => void;
@@ -16,29 +19,80 @@ export default function Footer({ onOpenPolicy }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#0f1d35] text-white pt-16 pb-8 border-t-2 border-[#c8b36a]/40 relative z-30">
-      
+    <footer className="bg-[#0f1d35] text-white pt-16 pb-8 border-t-2 border-[#c8b36a]/40 relative z-30 overflow-hidden">
+      {/* Background Madrid heritage pattern, matching the History section treatment */}
+      <div className="absolute inset-0 opacity-[0.05] mix-blend-screen pointer-events-none z-0" aria-hidden="true">
+        <img
+          src={heritageBgImg}
+          alt=""
+          width={900}
+          height={502}
+          loading="lazy"
+          className="w-full h-full object-cover filter brightness-75 contrast-125"
+        />
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/10">
           
           {/* Logo and short brand slogan */}
           <div className="md:col-span-4 space-y-6 flex flex-col justify-start items-start text-left">
-            {/* Brand typography */}
-            <div className="flex flex-col text-left select-none mb-4">
-              <span className="font-serif italic text-white text-sm font-normal tracking-wide leading-none">
-                Fontanería
-              </span>
-              <span className="font-sans font-black text-[#c8b36a] text-3xl uppercase tracking-wider leading-none mt-1.5 shadow-sm">
-                Josepe
-              </span>
+            {/* Brand mark: logo + typography */}
+            <div className="flex items-center gap-4 select-none mb-4">
+              <img
+                src={logoImg}
+                alt={`${BUSINESS.name} - Logo`}
+                width={112}
+                height={112}
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full shrink-0"
+              />
+              <div className="flex flex-col text-left">
+                <span className="font-serif italic text-white text-sm font-normal tracking-wide leading-none">
+                  Fontanería
+                </span>
+                <span className="font-sans font-black text-[#c8b36a] text-3xl uppercase tracking-wider leading-none mt-1.5 shadow-sm">
+                  Josepe
+                </span>
+              </div>
             </div>
-            
+
             <p className="text-gray-400 text-xs leading-relaxed max-w-sm">
               Tu taller de fontanería familiar de toda la vida en el madrileño barrio de Lavapiés. Comprometidos con el trabajo profesional, la honradez y un presupuesto sin sorpresas.
             </p>
-            
+
+            {/* Social media links */}
+            <div className="flex items-center gap-3">
+              <a
+                href={BUSINESS.social.facebook}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook de Fontanería Josepe"
+                className="p-2.5 bg-white/5 hover:bg-[#c8b36a] text-gray-300 hover:text-slate-950 rounded-full border border-white/10 hover:border-[#c8b36a] transition-all"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a
+                href={BUSINESS.social.instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram de Fontanería Josepe"
+                className="p-2.5 bg-white/5 hover:bg-[#c8b36a] text-gray-300 hover:text-slate-950 rounded-full border border-white/10 hover:border-[#c8b36a] transition-all"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href={BUSINESS.social.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn de Fontanería Josepe"
+                className="p-2.5 bg-white/5 hover:bg-[#c8b36a] text-gray-300 hover:text-slate-950 rounded-full border border-white/10 hover:border-[#c8b36a] transition-all"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
+            </div>
+
             <p className="text-[10px] text-gray-500 font-mono">
-              © {new Date().getFullYear()} Fontanería JOSEPE S.L. Todos los derechos reservados.
+              © {new Date().getFullYear()} {BUSINESS.name}. Todos los derechos reservados.
             </p>
           </div>
 
@@ -97,20 +151,20 @@ export default function Footer({ onOpenPolicy }: FooterProps) {
               <p className="flex items-start gap-2 leading-snug">
                 <MapPin className="w-4 h-4 text-[#c5a059] shrink-0 mt-0.5" />
                 <span>
-                  Calle de la Torrecilla del Leal, 2 LOCAL<br />
-                  Centro, Lavapiés<br />
-                  28012 Madrid
+                  {BUSINESS.address.street} LOCAL<br />
+                  {BUSINESS.address.locality}<br />
+                  {BUSINESS.address.postalCode} {BUSINESS.address.city}
                 </span>
               </p>
-              
+
               <div className="space-y-1.5 pt-1">
-                <a href="tel:607696133" className="flex items-center gap-2 hover:text-[#c8b36a] transition-colors font-mono">
+                <a href={`tel:${BUSINESS.phoneMobile}`} className="flex items-center gap-2 hover:text-[#c8b36a] transition-colors font-mono">
                   <Phone className="w-3.5 h-3.5 text-emerald-500" />
-                  <span><strong>607 696 133</strong> (Móvil)</span>
+                  <span><strong>{BUSINESS.phoneMobileDisplay}</strong> (Móvil)</span>
                 </a>
-                <a href="tel:915061951" className="flex items-center gap-2 hover:text-[#c8b36a] transition-colors font-mono">
+                <a href={`tel:${BUSINESS.phoneLandline}`} className="flex items-center gap-2 hover:text-[#c8b36a] transition-colors font-mono">
                   <Phone className="w-3.5 h-3.5 text-[#c8b36a]" />
-                  <span><strong>91 506 19 51</strong> (Fijo)</span>
+                  <span><strong>{BUSINESS.phoneLandlineDisplay}</strong> (Fijo)</span>
                 </a>
               </div>
             </div>

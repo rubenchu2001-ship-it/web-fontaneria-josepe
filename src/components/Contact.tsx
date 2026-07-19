@@ -5,6 +5,8 @@
 
 import React, { useState } from "react";
 import { Phone, MapPin, Send, HelpCircle, CheckCircle2, MessageSquarePlus } from "lucide-react";
+import { BUSINESS, buildWhatsAppUrl } from "../data/business";
+import { sendLeadEmail, isEmailConfigured } from "../lib/emailjs";
 
 export default function Contact() {
   const [name, setName] = useState("");
@@ -13,34 +15,46 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !phone) {
       alert("Por favor, introduce tu nombre y un móvil de contacto.");
       return;
     }
 
+    setError("");
     setIsSubmitting(true);
-    // Simulate real web dispatch
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await sendLeadEmail({
+        from_name: name,
+        from_phone: phone,
+        service,
+        message: message || "Sin detalles adicionales",
+        source: "Formulario de contacto",
+      });
       setSent(true);
-      // Reset
       setName("");
       setPhone("");
       setMessage("");
-    }, 1200);
+    } catch (err) {
+      console.error("No se pudo enviar el email de contacto", err);
+      setError(
+        "No hemos podido enviar tu mensaje por la web. Por favor, escríbenos por WhatsApp o llámanos directamente."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getWhatsAppPrefilled = () => {
-    const p = "34607696133";
     const body = `¡Hola! Me pongo en contacto a través de la web para una consulta de fontanería:
 *Nombre:* ${name || "Cliente"}
 *Teléfono:* ${phone || "Pendiente"}
 *Servicio estimado:* ${service}
 *Mensaje:* "${message || "Soporte general"}"`;
-    return `https://api.whatsapp.com/send?phone=${p}&text=${encodeURIComponent(body)}`;
+    return buildWhatsAppUrl(body);
   };
 
   return (
@@ -77,7 +91,7 @@ export default function Contact() {
                   ¡Mensaje enviado con éxito!
                 </h3>
                 <p className="text-gray-500 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
-                  Muchas gracias por confiar en Fontanería JOSEPE. Hemos registrado tu consulta técnica. Nos pondremos en contacto contigo en los próximos 15-30 minutos.
+                  Muchas gracias por confiar en {BUSINESS.name}. Hemos registrado tu consulta técnica. Nos pondremos en contacto contigo en los próximos 15-30 minutos.
                 </p>
                 <button
                   type="button"
@@ -95,10 +109,11 @@ export default function Contact() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label htmlFor="contact-name" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Tu nombre completo *
                     </label>
                     <input
+                      id="contact-name"
                       type="text"
                       required
                       placeholder="Ej: Manuel García"
@@ -109,10 +124,11 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label htmlFor="contact-phone" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Teléfono de contacto *
                     </label>
                     <input
+                      id="contact-phone"
                       type="tel"
                       required
                       placeholder="Ej: 607 696 133"
@@ -124,10 +140,11 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                  <label htmlFor="contact-service" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                     Servicio Requerido
                   </label>
                   <select
+                    id="contact-service"
                     className="w-full p-3 border border-gray-300 bg-white rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#c8b36a]"
                     value={service}
                     onChange={(e) => setService(e.target.value)}
@@ -141,10 +158,11 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                  <label htmlFor="contact-message" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                     Describe tu necesidad o avería
                   </label>
                   <textarea
+                    id="contact-message"
                     rows={3}
                     placeholder="Escribe aquí los detalles del problema. Si tienes prisa, puedes llamarnos a cualquiera de nuestros números directos."
                     className="w-full p-3 border border-gray-300 rounded-xl bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c8b36a]"
@@ -153,12 +171,18 @@ export default function Contact() {
                   />
                 </div>
 
+                {error && (
+                  <p role="alert" className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg p-2.5">
+                    {error}
+                  </p>
+                )}
+
                 {/* Interactive triggers */}
                 <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-[#14345a] hover:bg-[#12243f] text-[#c8b36a] hover:text-white font-sans font-bold p-3 px-6 rounded-xl transition-all shadow-md text-xs uppercase cursor-pointer text-center"
+                    className="bg-[#14345a] hover:bg-[#12243f] text-[#c8b36a] hover:text-white font-sans font-bold p-3 px-6 rounded-xl transition-all shadow-md text-xs uppercase cursor-pointer text-center disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? "Enviando..." : "Enviar por la Web ✓"}
                   </button>
@@ -179,7 +203,7 @@ export default function Contact() {
             {/* Quick dial tiles */}
             <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <a
-                href="tel:607696133"
+                href={`tel:${BUSINESS.phoneMobile}`}
                 className="p-3.5 bg-slate-50 hover:bg-amber-500/10 rounded-xl border border-slate-200 hover:border-[#c8b36a]/40 flex items-center gap-3 transition-colors text-left"
               >
                 <span className="p-2.5 bg-[#c8b36a]/10 text-[#c8b36a] rounded-lg">
@@ -188,13 +212,13 @@ export default function Contact() {
                 <div>
                   <span className="text-[10px] text-gray-400 block uppercase font-mono leading-none">Móvil Urgente</span>
                   <span className="text-sm font-sans font-black text-slate-800 leading-none mt-1.5 block">
-                    607 696 133
+                    {BUSINESS.phoneMobileDisplay}
                   </span>
                 </div>
               </a>
 
               <a
-                href="tel:915061951"
+                href={`tel:${BUSINESS.phoneLandline}`}
                 className="p-3.5 bg-slate-50 hover:bg-[#14345a]/5 rounded-xl border border-slate-200 hover:border-[#14345a]/30 flex items-center gap-3 transition-colors text-left"
               >
                 <span className="p-2.5 bg-[#14345a]/10 text-[#14345a] rounded-lg">
@@ -203,7 +227,7 @@ export default function Contact() {
                 <div>
                   <span className="text-[10px] text-gray-400 block uppercase font-mono leading-none">Teléfono Taller</span>
                   <span className="text-sm font-sans font-black text-slate-800 leading-none mt-1.5 block font-mono">
-                    91 506 19 51
+                    {BUSINESS.phoneLandlineDisplay}
                   </span>
                 </div>
               </a>
@@ -222,21 +246,22 @@ export default function Contact() {
                   <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide leading-none">
                     Dirección Física del Taller
                   </h4>
-                  <span className="text-[9px] text-gray-500 font-mono mt-1 block">Calle de la Torrecilla del Leal, 2 • Lavapiés</span>
+                  <span className="text-[9px] text-gray-500 font-mono mt-1 block">{BUSINESS.address.street} • Lavapiés</span>
                 </div>
               </div>
 
               {/* Map Iframe */}
               <div className="flex-1 relative bg-slate-100 rounded-b-xl overflow-hidden min-h-[220px]">
                 <iframe
-                  title="Ubicación de Fontanería JOSEPE"
+                  title={`Ubicación de ${BUSINESS.name}`}
                   width="100%"
                   height="100%"
+                  loading="lazy"
                   frameBorder="0"
                   scrolling="no"
                   marginHeight={0}
                   marginWidth={0}
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=-3.704230%2C40.408221%2C-3.698000%2C40.412400&layer=mapnik&marker=40.410313%2C-3.701115"
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=-3.704230%2C40.408221%2C-3.698000%2C40.412400&layer=mapnik&marker=${BUSINESS.geo.lat}%2C${BUSINESS.geo.lng}`}
                   className="absolute inset-0 w-full h-full filter saturate-[0.85] contrast-[1.02]"
                 />
                 

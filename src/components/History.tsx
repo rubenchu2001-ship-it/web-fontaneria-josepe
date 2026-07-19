@@ -5,15 +5,19 @@
 
 import React from "react";
 import { History as HistoryIcon, ShieldAlert, Award, Star } from "lucide-react";
+import copperPipesImg from "../assets/images/copper_pipes_background_1780767953291.webp";
 
 export default function History() {
   return (
     <section id="sobre-nosotros" className="py-20 md:py-24 bg-slate-950 relative overflow-hidden scroll-mt-10">
       {/* Background copper pipes pattern of high craftsmanship */}
-      <div className="absolute inset-0 opacity-[0.06] mix-blend-screen pointer-events-none z-0">
+      <div className="absolute inset-0 opacity-[0.06] mix-blend-screen pointer-events-none z-0" aria-hidden="true">
         <img
-          src="/src/assets/images/copper_pipes_background_1780767953291.png"
-          alt="Tuberías de cobre de fontanería JOSEPE"
+          src={copperPipesImg}
+          alt=""
+          width={900}
+          height={502}
+          loading="lazy"
           className="w-full h-full object-cover filter brightness-75 contrast-125"
           referrerPolicy="no-referrer"
         />
@@ -87,10 +91,10 @@ export default function History() {
 
             <div className="space-y-4 text-gray-300 font-sans text-sm md:text-base leading-relaxed">
               <p>
-                Durante años, <strong>Fontanería José Prieto</strong> ha formado parte del día a día de vecinos, comercios y comunidades del centro de Madrid, ofreciendo soluciones de fontanería con un trato cercano, profesional y de confianza.
+                Durante años, <strong>Fontanería Josepe</strong> ha formado parte del día a día de vecinos, comercios y comunidades del centro de Madrid, ofreciendo soluciones de fontanería con un trato cercano, profesional y de confianza.
               </p>
               <div className="p-4 my-3 rounded-xl bg-amber-500/10 border-l-4 border-amber-500 text-white font-medium text-sm md:text-base leading-relaxed shadow-sm">
-                Aunque la dirección del negocio ha pasado a manos de <strong className="text-amber-400">José Pedro Fernández</strong>, seguimos manteniendo la misma esencia: <span className="text-amber-400 font-bold underline decoration-amber-500/40 underline-offset-4">somos los mismos fontaneros</span>, la misma experiencia y el compromiso de siempre con el trabajo bien hecho.
+                Al frente del taller está <strong className="text-amber-400">José Pedro Fernández</strong>, manteniendo la misma esencia de siempre: <span className="text-amber-400 font-bold underline decoration-amber-500/40 underline-offset-4">el mismo oficio y los mismos fontaneros</span>, la misma experiencia y el compromiso de siempre con el trabajo bien hecho.
               </div>
               <p>
                 Nuestra historia continúa en el barrio de Lavapiés, donde generaciones de profesionales han trabajado con dedicación y respeto por un oficio de toda la vida. Conservamos los valores tradicionales de la fontanería —seriedad, cercanía y atención personalizada— incorporando nuevas herramientas y técnicas para ofrecer un servicio más rápido, preciso y eficiente.

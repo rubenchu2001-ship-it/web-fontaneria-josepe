@@ -5,9 +5,10 @@
 
 import React from "react";
 import { Phone, CheckCircle, MessageSquareShare, MapPin } from "lucide-react";
+import { BUSINESS, buildWhatsAppUrl } from "../data/business";
 
 // Importing the generated hero image assets
-import plumberHeroImg from "../assets/images/plumber_hero_madrid_1780763371586.png";
+import plumberHeroImg from "../assets/images/plumber_hero_madrid_1780763371586.webp";
 
 interface HeroProps {
   onOpenBudgetModal: () => void;
@@ -15,23 +16,26 @@ interface HeroProps {
 
 export default function Hero({ onOpenBudgetModal }: HeroProps) {
   const whatsappPreFilledUrl = () => {
-    const phoneNo = "34607696133";
-    const text = "¡Hola! He visto vuestra web de Fontanería JOSEPE en Madrid Centro. Me gustaría solicitar presupuestos e información sobre vuestros servicios de fontanería.";
-    return `https://api.whatsapp.com/send?phone=${phoneNo}&text=${encodeURIComponent(text)}`;
+    const text = `¡Hola! He visto vuestra web de ${BUSINESS.name} en Madrid Centro. Me gustaría solicitar presupuestos e información sobre vuestros servicios de fontanería.`;
+    return buildWhatsAppUrl(text);
   };
 
   return (
     <section
       id="inicio"
-      className="relative min-h-[92vh] flex items-center pt-24 md:pt-28 pb-16 overflow-hidden bg-slate-900"
+      className="relative min-h-[100dvh] md:min-h-[92vh] flex items-center pt-24 md:pt-28 pb-16 overflow-hidden bg-slate-900"
     >
       {/* Background Plumber Image with Navy Blue Overlay */}
       <div className="absolute inset-0 z-0">
         <img
           src={plumberHeroImg}
           alt="Fontanero profesional en Madrid Centro trabajando en taller"
+          width={1376}
+          height={768}
           className="w-full h-full object-cover object-center scale-102 filter brightness-[0.38] contrast-[1.05]"
           referrerPolicy="no-referrer"
+          fetchPriority="high"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#14345a]/95 via-[#14345a]/80 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-slate-950 to-transparent" />
@@ -47,7 +51,7 @@ export default function Hero({ onOpenBudgetModal }: HeroProps) {
               <MapPin className="w-3.5 h-3.5 text-[#c8b36a]" />
               Madrid Centro
             </span>
-            <span className="text-[11px] text-gray-300 font-medium whitespace-nowrap sm:whitespace-normal">
+            <span className="text-[11px] text-gray-300 font-medium">
               Barrio de las letras • La Latina • Zona de las Cortes • Embajadores
             </span>
           </div>
@@ -59,7 +63,7 @@ export default function Hero({ onOpenBudgetModal }: HeroProps) {
 
           {/* Subheading describing high trust and confidence */}
           <p className="text-amber-50/95 text-lg sm:text-xl md:text-2xl font-serif italic font-medium leading-relaxed tracking-wide max-w-3xl border-l-[3px] border-[#c8b36a] pl-5 py-2">
-            Reparaciones, installations y mantenimiento de fontanería con la confianza de toda una vida. Oficio artesanal y respuesta garantizada en menos de 40 minutos en Lavapiés y alrededores.
+            Reparaciones, instalaciones y mantenimiento de fontanería con la confianza de toda una vida. Oficio artesanal y respuesta garantizada en menos de 40 minutos en Lavapiés y alrededores.
           </p>
 
           {/* Experience trust checkmarks */}
@@ -79,7 +83,7 @@ export default function Hero({ onOpenBudgetModal }: HeroProps) {
           {/* Direct call & whatsapp actions */}
           <div className="flex flex-col sm:flex-row gap-4 pt-4">
             <a
-              href="tel:607696133"
+              href={`tel:${BUSINESS.phoneMobile}`}
               className="flex items-center justify-center gap-3 bg-white text-[#14345a] hover:bg-[#c8b36a] hover:text-slate-950 font-black px-7 py-4 rounded-xl shadow-2xl transition-all duration-300 text-sm uppercase tracking-wider border-b-4 border-gray-300 hover:border-amber-700 cursor-pointer"
               id="hero-call-now"
             >
@@ -101,7 +105,7 @@ export default function Hero({ onOpenBudgetModal }: HeroProps) {
 
           {/* Office of trust line */}
           <p className="text-[11px] text-gray-400 font-mono italic">
-            📍 Calle de la Torrecilla del Leal, 2 • Horario Especial Lavapiés/Embajadores
+            📍 {BUSINESS.address.street} • Horario Especial Lavapiés/Embajadores
           </p>
         </div>
       </div>

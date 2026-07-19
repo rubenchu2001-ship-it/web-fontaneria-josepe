@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Shield, Cookie, FileText, Check, X, Info, Settings, MapPin, Phone } from "lucide-react";
+import { BUSINESS } from "../data/business";
 
 interface LegalModalsProps {
   isOpen: boolean;
@@ -45,6 +46,28 @@ export default function LegalModals({
     }
   }, [isOpen, type]);
 
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previouslyFocusedRef.current = document.activeElement as HTMLElement;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocusedRef.current?.focus();
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen || !type) return null;
 
   const handleSavePreferences = () => {
@@ -71,7 +94,12 @@ export default function LegalModals({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="legal-modal-title"
+    >
       {/* Dark backdrop blur */}
       <div
         className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity duration-300"
@@ -79,7 +107,7 @@ export default function LegalModals({
       />
 
       {/* Modal Container */}
-      <div 
+      <div
         id="legal-modal-content"
         className="relative bg-white text-slate-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border-2 border-[#c8b36a] z-10 animate-in fade-in zoom-in-95 duration-200"
       >
@@ -105,7 +133,7 @@ export default function LegalModals({
               </div>
             )}
 
-            <h3 className="font-sans font-black text-[#0f1d35] text-lg sm:text-xl uppercase tracking-wide">
+            <h3 id="legal-modal-title" className="font-sans font-black text-[#0f1d35] text-lg sm:text-xl uppercase tracking-wide">
               {type === "cookies" && "Política de Cookies"}
               {type === "privacidad" && "Política de Privacidad"}
               {type === "aviso" && "Aviso Legal"}
@@ -113,6 +141,7 @@ export default function LegalModals({
           </div>
 
           <button
+            ref={closeButtonRef}
             onClick={onClose}
             className="p-1.5 hover:bg-slate-100 rounded-full transition-colors text-slate-400 hover:text-slate-900 cursor-pointer"
             aria-label="Cerrar modal"
@@ -276,17 +305,17 @@ export default function LegalModals({
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <p className="font-bold text-slate-800 text-xs">Empresa de Servicios:</p>
-                      <p className="text-xs">Fontanería Josepe</p>
-                      <p className="text-xs">Titular actual: José Pedro Fernández</p>
+                      <p className="text-xs">{BUSINESS.name}</p>
+                      <p className="text-xs">Titular actual: {BUSINESS.owner}</p>
                     </div>
                     <div className="space-y-1.5 text-xs text-slate-600">
                       <p className="flex items-start gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                        <span>Calle de la Torrecilla del Leal, 2 LOCAL<br />Centro, 28012 Madrid</span>
+                        <span>{BUSINESS.address.street} LOCAL<br />Centro, {BUSINESS.address.postalCode} {BUSINESS.address.city}</span>
                       </p>
                       <p className="flex items-center gap-1.5 mt-1 font-mono">
                         <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>Móvil: 607 696 133</span>
+                        <span>Móvil: {BUSINESS.phoneMobileDisplay}</span>
                       </p>
                     </div>
                   </div>
@@ -307,7 +336,7 @@ export default function LegalModals({
                 <div className="space-y-2">
                   <h4 className="text-sm font-bold text-[#0f1d35] uppercase tracking-wide">1. Responsable del Tratamiento</h4>
                   <p>
-                    El responsable de la recogida de datos y tramitación correspondiente a través del sitio web es <strong>Fontanería Josepe</strong>, con dirección fiscal y física en <strong>Calle de la Torrecilla del Leal, 2 LOCAL, Centro, 28012 Madrid</strong>, gestionada por su dirección a cargo de José Pedro Fernández.
+                    El responsable de la recogida de datos y tramitación correspondiente a través del sitio web es <strong>{BUSINESS.name}</strong>, con dirección fiscal y física en <strong>{BUSINESS.address.street} LOCAL, Centro, {BUSINESS.address.postalCode} {BUSINESS.address.city}</strong>, gestionada por su dirección a cargo de {BUSINESS.owner}.
                   </p>
                 </div>
 
@@ -354,10 +383,10 @@ export default function LegalModals({
                 <div className="space-y-2">
                   <h4 className="text-sm font-bold text-[#0f1d35] uppercase tracking-wide">1. Datos Identificativos</h4>
                   <ul className="space-y-1 list-none pl-0">
-                    <li><strong>Nombre Comercial:</strong> Fontanería Josepe</li>
-                    <li><strong>Dirección del Negocio:</strong> José Pedro Fernández</li>
-                    <li><strong>Domicilio Social:</strong> Calle de la Torrecilla del Leal, 2 LOCAL, Centro, 28012 Madrid</li>
-                    <li><strong>Teléfono de Contacto:</strong> 607 696 133 / 91 506 1951</li>
+                    <li><strong>Nombre Comercial:</strong> {BUSINESS.name}</li>
+                    <li><strong>Dirección del Negocio:</strong> {BUSINESS.owner}</li>
+                    <li><strong>Domicilio Social:</strong> {BUSINESS.address.street} LOCAL, Centro, {BUSINESS.address.postalCode} {BUSINESS.address.city}</li>
+                    <li><strong>Teléfono de Contacto:</strong> {BUSINESS.phoneMobileDisplay} / {BUSINESS.phoneLandlineDisplay}</li>
                     <li><strong>Ámbito Profesional:</strong> Servicios y reparaciones técnicas de fontanería, desatascos y reformas de baño en la Comunidad de Madrid.</li>
                   </ul>
                 </div>

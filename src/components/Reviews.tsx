@@ -5,17 +5,9 @@
 
 import React, { useState, useEffect } from "react";
 import { Star, CheckCircle, MessageSquarePlus, UserCircle2, ArrowRight } from "lucide-react";
-
-interface Review {
-  id: string;
-  name: string;
-  neighborhood: string;
-  rating: number;
-  date: string;
-  comment: string;
-  serviceType: string;
-  verified: boolean;
-}
+import type { Review } from "../types";
+import { MADRID_BARRIOS } from "../data/locations";
+import { BUSINESS } from "../data/business";
 
 const INITIAL_REVIEWS: Review[] = [
   {
@@ -48,19 +40,6 @@ const INITIAL_REVIEWS: Review[] = [
     serviceType: "Reparación de grifería cocina",
     verified: true
   }
-];
-
-const MADRID_BARRIOS = [
-  "Lavapiés",
-  "La Latina",
-  "Embajadores",
-  "Barrio de las Letras",
-  "Sol / Gran Vía",
-  "Malasaña",
-  "Chueca",
-  "Atocha",
-  "Arganzuela",
-  "Retiro"
 ];
 
 export default function Reviews() {
@@ -194,15 +173,16 @@ export default function Reviews() {
             {!formSubmitted ? (
               <form onSubmit={handleSubmitReview} className="space-y-4">
                 <h4 className="text-[#1b365d] font-sans font-black text-lg mb-4">
-                  Déjanos tu valoración de Fontanería JOSEPE
+                  Déjanos tu valoración de {BUSINESS.name}
                 </h4>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label htmlFor="review-name" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Tu nombre o iniciales *
                     </label>
                     <input
+                      id="review-name"
                       type="text"
                       required
                       placeholder="Ej. Roberto M."
@@ -213,10 +193,11 @@ export default function Reviews() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label htmlFor="review-barrio" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Barrio / Zona de Madrid *
                     </label>
                     <select
+                      id="review-barrio"
                       className="w-full p-2.5 border border-gray-300 bg-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]"
                       value={formBarrior}
                       onChange={(e) => setFormBarrior(e.target.value)}
@@ -232,10 +213,11 @@ export default function Reviews() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label htmlFor="review-service" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Servicio realizado (Opcional)
                     </label>
                     <input
+                      id="review-service"
                       type="text"
                       placeholder="Ej. Cambio de cisterna en baño"
                       className="w-full p-2.5 border border-gray-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]"
@@ -245,16 +227,19 @@ export default function Reviews() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <span className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Puntuación
-                    </label>
-                    <div className="flex items-center gap-2 mt-1.5">
+                    </span>
+                    <div className="flex items-center gap-2 mt-1.5" role="radiogroup" aria-label="Puntuación en estrellas">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
                           key={star}
                           type="button"
                           onClick={() => setFormRating(star)}
                           className="focus:outline-none cursor-pointer"
+                          role="radio"
+                          aria-checked={star === formRating}
+                          aria-label={`${star} estrella${star === 1 ? "" : "s"}`}
                         >
                           <Star
                             className={`w-6 h-6 ${
@@ -271,10 +256,11 @@ export default function Reviews() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                  <label htmlFor="review-comment" className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                     Tu comentario *
                   </label>
                   <textarea
+                    id="review-comment"
                     required
                     rows={3}
                     placeholder="Escribe brevemente tu experiencia con nuestro servicio, trato recibido, limpieza y precio..."
